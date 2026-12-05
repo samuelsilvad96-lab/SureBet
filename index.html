@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F1530" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Surebet Scanner Pré-Jogo — Soccer, Basketball, CS2, Valorant" />
+  <title>Surebet Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiU3VyZWJldCBQcm8iLCJzaG9ydF9uYW1lIjoiU3VyZWJldCIsInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMDkwRDE2IiwidGhlbWVfY29sb3IiOiIjMDkwRDE2IiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbCw8c3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDEwMCAxMDAnPjx0ZXh0IHk9Jy45ZW0nIGZvbnQtc2l6ZT0nOTAnPvCfkpc8L3RleHQ+PC9zdmc+Iiwic2l6ZXMiOiIxOTJ4MTkyIiwidHlwZSI6ImltYWdlL3N2Zyt4bWwifV19" />
+  <style>
+    :root {
+      --bg: #0F1530; --surface: #171F42; --surface-2: #1E2853; --line: #2B3668;
+      --text: #F1F4FF; --muted: #9AA6D6;
+      --mint: #5BE3B0; --peri: #8B9CFF; --amber: #FFC66B; --rose: #FF8FA3;
+      /* aliases usados pelo JS/HTML antigo */
+      --card: var(--surface); --border: var(--line); --green: var(--mint); --blue: var(--peri); --red: #FF6B81;
+      --display: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+      --body: 'DM Sans', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); }
+    body {
+      background: var(--bg); color: var(--text); font-family: var(--body);
+      max-width: 680px; margin: 0 auto; min-height: 100vh;
+      padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+      -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+    }
+    button { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--peri); outline-offset: 2px; }
+    .ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .ic.sm { width: 15px; height: 15px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 50; background: rgba(15,21,48,.94);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 12px;
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 1.35rem; letter-spacing: -.02em; }
+    .logo-mark { width: 26px; height: 26px; }
+    .header-actions { display: flex; gap: 4px; }
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 12px; border: 1px solid transparent; background: transparent;
+      color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--surface); color: var(--text); }
+    .icon-btn.active { background: var(--surface-2); color: var(--peri); border-color: var(--line); }
+    .icon-btn:active { transform: scale(.94); }
+    #btnSound .on { display: none; }
+    #btnSound.active .on { display: block; }
+    #btnSound.active .off { display: none; }
+    #btnRefresh.spin .ic { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .stats { display: grid; grid-template-columns: 1fr 1fr 1.3fr; margin-top: 14px; }
+    .stat { padding: 0 14px; border-left: 1px solid var(--line); min-width: 0; }
+    .stat:first-child { padding-left: 0; border-left: none; }
+    .stat b { display: block; font-family: var(--display); font-weight: 800; font-size: 1.5rem; letter-spacing: -.02em; line-height: 1.1; }
+    .stat span { display: flex; align-items: center; gap: 4px; font-size: .75rem; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+    .stat.best b { color: var(--mint); }
+    #btnResetProfit { background: none; border: none; color: var(--muted); cursor: pointer; font-size: .75rem; text-decoration: underline; padding: 2px 0 2px 4px; }
+    .updated { font-size: .75rem; color: var(--muted); margin-top: 12px; }
+
+    /* Filters */
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding: 14px 18px 6px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0; height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
+      background: transparent; color: var(--muted); font-size: .88rem; font-weight: 500; cursor: pointer;
+      white-space: nowrap; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 700; }
+    .chip:active { transform: scale(.97); }
+    details.more { padding: 0 18px; }
+    details.more summary {
+      list-style: none; cursor: pointer; color: var(--muted); font-size: .85rem; font-weight: 500;
+      display: flex; align-items: center; gap: 6px; height: 40px;
+    }
+    details.more summary::-webkit-details-marker { display: none; }
+    details.more summary .ic { transition: transform .2s; }
+    details.more[open] summary .ic { transform: rotate(180deg); }
+    .sub-filters { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+    .sub-filters::-webkit-scrollbar { display: none; }
+    .chip.sm { height: 36px; font-size: .8rem; padding: 0 14px; }
+    .chip.sm.active { background: var(--surface-2); color: var(--peri); border-color: var(--peri); }
+
+    /* Banner */
+    .banner {
+      margin: 6px 18px 10px; padding: 12px 14px; border-radius: 12px; font-size: .84rem; line-height: 1.4;
+      background: rgba(255,198,107,.1); border: 1px solid rgba(255,198,107,.35); color: var(--amber);
+    }
+    .banner.err { background: rgba(255,107,129,.1); border-color: rgba(255,107,129,.4); color: var(--rose); }
+    .banner.hidden { display: none; }
+
+    /* Cards */
+    main { padding: 4px 18px 24px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; transition: opacity .25s; }
+    .card.done { opacity: .45; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .8rem; color: var(--muted); }
+    .league { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .league span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .countdown { display: flex; align-items: center; gap: 5px; color: var(--amber); font-weight: 700; white-space: nowrap; }
+
+    .card-main { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 14px; }
+    .teams { min-width: 0; flex: 1; }
+    .team { font-family: var(--display); font-weight: 600; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; }
+    .team.away { color: var(--muted); font-weight: 500; }
+    .market-label { margin-top: 8px; font-size: .82rem; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    .copy-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 6px; margin: -6px 0; border-radius: 8px; display: inline-flex; }
+    .copy-btn:hover { color: var(--text); background: var(--surface-2); }
+    .profit { text-align: right; flex-shrink: 0; }
+    .profit b { display: block; font-family: var(--display); font-weight: 800; font-size: 2.4rem; letter-spacing: -.03em; line-height: 1; color: var(--mint); }
+    .profit span { font-size: .75rem; color: var(--muted); }
+
+    /* A faixa que mostra como dividir a banca */
+    .split { display: flex; gap: 3px; height: 10px; margin-top: 18px; }
+    .seg { display: block; height: 100%; border-radius: 3px; transform-origin: left; animation: grow .7s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes grow { from { transform: scaleX(0); } }
+    .c0 { background: var(--peri); } .c1 { background: var(--amber); } .c2 { background: var(--rose); }
+
+    .legs { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .leg { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .leg-info { min-width: 0; }
+    .leg-book { font-weight: 700; font-size: .95rem; display: flex; align-items: center; gap: 8px; }
+    .leg-order { white-space: nowrap; font-size: .7rem; font-weight: 500; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+    .leg-sel { font-size: .85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .leg-right { text-align: right; }
+    .leg-odd { font-family: var(--display); font-weight: 800; font-size: 1.3rem; letter-spacing: -.01em; line-height: 1.1; }
+    .leg-share { font-size: .72rem; color: var(--muted); margin-top: 2px; }
+
+    .card-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .btn { flex: 1; height: 46px; border-radius: 12px; border: 1px solid transparent; font-weight: 700; font-size: .9rem; cursor: pointer; }
+    .btn-primary { background: var(--peri); color: var(--bg); }
+    .btn-secondary { background: transparent; border-color: var(--line); color: var(--text); font-weight: 500; }
+    .btn:active { transform: scale(.98); }
+
+    /* Empty */
+    .empty { text-align: center; padding: 56px 28px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+    .empty h3 { font-family: var(--display); font-size: 1.3rem; color: var(--text); margin-bottom: 8px; }
+    .empty.hidden { display: none; }
+
+    /* Drawer + modals */
+    .drawer-overlay { position: fixed; inset: 0; background: rgba(5,8,22,.7); z-index: 80; opacity: 0; pointer-events: none; transition: opacity .25s; }
+    .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+    .drawer, .modal-box { background: var(--surface); border: 1px solid var(--line); border-bottom: none; border-radius: 22px 22px 0 0; }
+    .drawer {
+      position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; width: 100%; max-width: 680px; z-index: 90;
+      max-height: 90vh; overflow-y: auto; padding: 14px 18px calc(28px + env(safe-area-inset-bottom, 0px));
+      transform: translateY(100%); transition: transform .3s cubic-bezier(.32,.72,0,1);
+    }
+    .drawer.open { transform: translateY(0); }
+    .drawer-handle { width: 40px; height: 4px; background: var(--line); border-radius: 2px; margin: 0 auto 16px; }
+    .drawer h3, .modal-box h3 { font-family: var(--display); font-size: 1.25rem; font-weight: 800; letter-spacing: -.01em; margin-bottom: 14px; }
+    .mode-tabs { display: flex; gap: 6px; margin-bottom: 14px; padding: 4px; background: var(--bg); border-radius: 12px; }
+    .mode-tab { flex: 1; height: 38px; border-radius: 9px; border: none; background: transparent; color: var(--muted); font-size: .85rem; font-weight: 500; cursor: pointer; }
+    .mode-tab.active { background: var(--surface-2); color: var(--text); font-weight: 700; }
+    .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .input-row input, .fld {
+      width: 100%; height: 48px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+      color: var(--text); padding: 0 14px; font-family: var(--body); font-size: 1rem; font-variant-numeric: tabular-nums;
+    }
+    .input-row input { flex: 1; font-size: 1.2rem; font-weight: 700; }
+    .input-row input:focus, .fld:focus { outline: none; border-color: var(--peri); }
+    .quick-btns { display: flex; gap: 8px; margin-bottom: 12px; }
+    .qbtn { flex: 1; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: .85rem; font-weight: 500; cursor: pointer; }
+    .qbtn:active { background: var(--surface-2); }
+    .round-seg { display: flex; gap: 4px; margin-bottom: 16px; }
+    .round-seg button { flex: 1; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: .8rem; cursor: pointer; }
+    .round-seg button.active { background: var(--surface-2); color: var(--text); font-weight: 700; border-color: var(--peri); }
+    .stake-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .stake-item { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .stake-info { font-size: .95rem; }
+    .stake-info small { color: var(--muted); display: block; font-size: .78rem; margin-top: 2px; }
+    .stake-val { font-family: var(--display); font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 10px; }
+    .copy-stake { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: .78rem; font-weight: 700; cursor: pointer; font-family: var(--body); }
+    .scenarios { background: rgba(91,227,176,.08); border: 1px solid rgba(91,227,176,.25); border-radius: 12px; padding: 12px 14px; font-size: .88rem; color: var(--mint); line-height: 1.6; }
+    .scenarios.bad { background: rgba(255,107,129,.08); border-color: rgba(255,107,129,.4); color: var(--rose); }
+    .hint { font-size: .78rem; color: var(--muted); text-align: center; margin-top: 12px; line-height: 1.4; }
+
+    .modal { position: fixed; inset: 0; z-index: 100; background: rgba(5,8,22,.7); display: flex; align-items: flex-end; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .25s; }
+    .modal.open { opacity: 1; pointer-events: auto; }
+    .modal-box { width: 100%; max-width: 680px; padding: 22px 18px calc(28px + env(safe-area-inset-bottom, 0px)); transform: translateY(30px); transition: transform .3s; }
+    .modal.open .modal-box { transform: translateY(0); }
+    .book-list { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; max-height: 50vh; overflow-y: auto; }
+    .book-item { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: var(--bg); border-radius: 12px; border: 1px solid var(--line); cursor: pointer; }
+    .book-item input { width: 20px; height: 20px; accent-color: var(--mint); }
+    .book-item span { font-weight: 500; }
+
+    /* Configurações */
+    .flabel { display: block; font-size: .85rem; font-weight: 700; margin: 18px 0 8px; }
+    .fhint { font-size: .8rem; color: var(--muted); line-height: 1.5; margin: 6px 0; }
+    .frow { display: flex; gap: 8px; margin: 8px 0; }
+    .frow.wrap { flex-wrap: wrap; }
+    .fck { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .85rem; cursor: pointer; }
+    .fck input, .sportbox input { accent-color: var(--mint); width: 16px; height: 16px; }
+    .sportbox { max-height: 210px; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 6px; font-size: .85rem; }
+    .sportbox label { display: flex; gap: 10px; align-items: center; padding: 8px; }
+    .fstatus { font-size: .84rem; color: var(--muted); margin: 18px 0; padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; line-height: 1.6; }
+    .fstatus b { color: var(--text); }
+
+    .toast { position: fixed; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%) translateY(90px); background: var(--text); color: var(--bg); padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: .88rem; z-index: 200; transition: transform .3s; max-width: 90vw; text-align: center; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="i-soccer" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8l3.5 2.5-1.3 4h-4.4l-1.3-4z"/><path d="M12 2v6M15.5 10.5L21 9M14.2 14.5l3.3 4.7M9.8 14.5l-3.3 4.7M8.5 10.5L3 9"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20M5 5.5c3 3 3 10 0 13M19 5.5c-3 3-3 10 0 13"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6C2.6 9.4 2 14.5 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.4-1.4a2 2 0 0 1 1.4-.6h4.4a2 2 0 0 1 1.4.6L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.5-.6-6.6-.7-7.3A4 4 0 0 0 17.3 5z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></symbol>
+  </defs></svg>
+
+  <header>
+    <div class="header-top">
+      <div class="logo">
+        <svg class="logo-mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="3" width="22" height="8" rx="3" fill="#8B9CFF"/><rect x="2" y="15" width="22" height="8" rx="3" fill="#5BE3B0"/></svg>
+        Surebet
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btnSound" aria-label="Alerta sonoro" title="Alerta sonoro"><svg class="ic off"><use href="#i-mute"/></svg><svg class="ic on"><use href="#i-vol"/></svg></button>
+        <button class="icon-btn" id="btnAuto" aria-label="Atualizar automaticamente" title="Atualizar automaticamente"><svg class="ic"><use href="#i-auto"/></svg></button>
+        <button class="icon-btn" id="btnRefresh" aria-label="Atualizar agora" title="Atualizar agora"><svg class="ic"><use href="#i-refresh"/></svg></button>
+        <button class="icon-btn" id="btnBooks" aria-label="Minhas casas" title="Minhas casas"><svg class="ic"><use href="#i-home"/></svg></button>
+        <button class="icon-btn" id="btnSettings" aria-label="Configurações" title="Configurações"><svg class="ic"><use href="#i-sliders"/></svg></button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statCount">0</b><span>oportunidades</span></div>
+      <div class="stat best"><b id="statBest">–</b><span>melhor lucro</span></div>
+      <div class="stat"><b id="profitToday">R$ 0,00</b><span>lucro hoje <button id="btnResetProfit" aria-label="Zerar lucro de hoje">zerar</button></span></div>
+    </div>
+    <p class="updated" id="lastUpdate">Carregando...</p>
+  </header>
+
+  <div class="filters" id="sportFilters">
+    <button class="chip active" data-sport="all">Todos</button>
+    <button class="chip" data-sport="Soccer"><svg class="ic sm"><use href="#i-soccer"/></svg>Futebol</button>
+    <button class="chip" data-sport="Basketball"><svg class="ic sm"><use href="#i-ball"/></svg>Basquete</button>
+    <button class="chip" data-sport="Esports"><svg class="ic sm"><use href="#i-game"/></svg>eSports</button>
+  </div>
+  <details class="more">
+    <summary>Mais filtros <svg class="ic sm"><use href="#i-chev"/></svg></summary>
+    <div class="sub-filters" id="marketFilters">
+      <button class="chip sm active" data-market="all">Todos os mercados</button>
+      <button class="chip sm" data-market="1x2">Vencedor</button>
+      <button class="chip sm" data-market="goals">Over/Under</button>
+      <button class="chip sm" data-market="btts">Ambas marcam</button>
+    </div>
+    <div class="sub-filters" id="profitFilters">
+      <button class="chip sm active" data-profit="0">Qualquer lucro</button>
+      <button class="chip sm" data-profit="1.5">Acima de 1,5%</button>
+      <button class="chip sm" data-profit="3">Acima de 3%</button>
+      <button class="chip sm" data-profit="5">Acima de 5%</button>
+    </div>
+  </details>
+
+  <div class="banner hidden" id="demoBanner"></div>
+
+  <main id="feed"></main>
+  <div class="empty hidden" id="emptyState">
+    <h3>Nenhuma surebet agora</h3>
+    <p>Elas aparecem e somem rápido. Toque em atualizar, ou reduza o lucro mínimo e adicione mais ligas em Configurações.</p>
+  </div>
+
+  <!-- Calculator Drawer -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-handle"></div>
+    <h3 id="drawerTitle">Calcular Apostas</h3>
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="total">Dividir banca</button>
+      <button class="mode-tab" data-mode="fixed">Fixar primeira casa</button>
+    </div>
+    <div class="input-row">
+      <input type="number" id="stakeInput" placeholder="Valor (R$)" inputmode="decimal" />
+    </div>
+    <div class="quick-btns">
+      <button class="qbtn" data-val="50">+50</button>
+      <button class="qbtn" data-val="100">+100</button>
+      <button class="qbtn" data-val="250">+250</button>
+      <button class="qbtn" data-val="500">+500</button>
+    </div>
+    <div class="round-seg">
+      <button class="active" data-round="0.01">Exato</button>
+      <button data-round="1">R$ 1</button>
+      <button data-round="5">R$ 5</button>
+    </div>
+    <div class="stake-list" id="stakeList"></div>
+    <div class="scenarios" id="scenarios"></div>
+    <p class="hint">Confirme nas casas se a aposta vale para o tempo regulamentar (90 min) ou o mapa completo.</p>
+  </div>
+
+  <!-- Books Modal -->
+  <div class="modal" id="booksModal">
+    <div class="modal-box">
+      <h3>Minhas casas</h3>
+      <p style="font-size:.8rem;color:var(--muted);margin-top:4px">Marque as casas em que você tem conta. O feed filtra automaticamente.</p>
+      <div class="book-list" id="bookList"></div>
+      <button class="btn btn-primary" style="width:100%" id="btnSaveBooks">Salvar</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal" id="settingsModal">
+    <div class="modal-box" style="max-height:90vh;overflow-y:auto">
+      <h3>Configurações</h3>
+      <p class="fhint">Tudo fica salvo só neste aparelho (localStorage). Nada vai para o GitHub.</p>
+
+      <label class="flabel">The Odds API — chave</label>
+      <input class="fld" type="password" id="cfgKey" placeholder="Cole sua chave aqui" autocomplete="off" />
+      <div class="frow">
+        <button class="btn btn-secondary" style="flex:1" id="btnToggleKey">Mostrar</button>
+        <button class="btn btn-secondary" style="flex:1" id="btnTestKey">Testar chave</button>
+      </div>
+      <p class="fhint">Chave grátis (500 créditos/mês) em <a href="https://the-odds-api.com" target="_blank" style="color:var(--green)">the-odds-api.com</a>.</p>
+
+      <label class="flabel">Regiões (cada uma custa créditos)</label>
+      <div class="frow wrap" id="cfgRegions">
+        <label class="fck"><input type="checkbox" value="eu"> EU</label>
+        <label class="fck"><input type="checkbox" value="uk"> UK</label>
+        <label class="fck"><input type="checkbox" value="us"> US</label>
+        <label class="fck"><input type="checkbox" value="au"> AU</label>
+      </div>
+
+      <label class="flabel">Mercados</label>
+      <div class="frow wrap" id="cfgMarkets">
+        <label class="fck"><input type="checkbox" value="h2h"> Vencedor (1X2/ML)</label>
+        <label class="fck"><input type="checkbox" value="totals"> Over/Under</label>
+      </div>
+
+      <label class="flabel">Esportes / ligas <span style="color:var(--muted)">(a lista é grátis, não gasta crédito)</span></label>
+      <button class="btn btn-secondary" style="width:100%;margin-bottom:8px" id="btnLoadSports">Carregar lista de esportes</button>
+      <div id="cfgSports" class="sportbox"></div>
+
+      <div class="frow">
+        <div style="flex:1"><label class="flabel">Lucro mín. %</label><input class="fld" type="number" step="0.1" id="cfgMin" /></div>
+        <div style="flex:1"><label class="flabel">Lucro máx. %</label><input class="fld" type="number" step="0.5" id="cfgMax" /></div>
+        <div style="flex:1"><label class="flabel">Auto (min)</label><input class="fld" type="number" min="5" id="cfgAuto" /></div>
+      </div>
+
+      <label class="flabel">Telegram (opcional)</label>
+      <input class="fld" type="password" id="cfgTgToken" placeholder="Token do bot" autocomplete="off" />
+      <div class="frow">
+        <input class="fld" id="cfgTgChat" placeholder="Chat ID" style="flex:2" />
+        <input class="fld" type="number" step="0.1" id="cfgTgMin" placeholder="Lucro mín. %" style="flex:1" />
+      </div>
+
+      <div id="keyStatus" class="fstatus"></div>
+      <button class="btn btn-primary" style="width:100%" id="btnSaveCfg">Salvar e buscar surebets</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copiado!</div>
+
+  <script>
+  // ========== STATE ==========
+  const state = {
+    data: null,
+    sport: 'all',
+    market: 'all',
+    minProfit: 0,
+    myBooks: JSON.parse(localStorage.getItem('myBooks') || '[]'),
+    soundOn: localStorage.getItem('soundOn') === '1',
+    autoOn: false,
+    autoTimer: null,
+    lastIds: new Set(),
+    profitToday: parseFloat(localStorage.getItem('profitToday') || '0'),
+    calcMode: 'total',
+    roundTo: 0.01,
+    currentSurebet: null,
+    knownBooks: ['DraftKings', 'FanDuel', 'Betano', 'Pinnacle', 'Bet365', 'BetMGM', 'Caesars', 'Stake', '1xBet', 'Sportingbet', 'Pixbet', 'EstrelaBet']
+  };
+
+  // ========== AUDIO ==========
+  let audioCtx = null;
+  function playAlert() {
+    if (!state.soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.frequency.value = 880; o.type = 'sine';
+      g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+      o.start(); o.stop(audioCtx.currentTime + 0.4);
+    } catch(e) {}
+  }
+
+  // ========== HELPERS ==========
+  function $(id) { return document.getElementById(id); }
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1600);
+  }
+  function fmtBRL(v) {
+    return 'R$ ' + v.toFixed(2).replace('.', ',');
+  }
+  function timeAgo(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    const sec = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (sec < 60) return 'agora';
+    if (sec < 3600) return Math.floor(sec/60) + ' min atrás';
+    return Math.floor(sec/3600) + ' h atrás';
+  }
+  function countdown(iso) {
+    if (!iso) return '';
+    const diff = new Date(iso).getTime() - Date.now();
+    if (diff < 0) return 'Iniciado';
+    const m = Math.floor(diff / 60000);
+    if (m < 60) return `Começa em ${m}m`;
+    const h = Math.floor(m / 60);
+    const rm = m % 60;
+    const d = new Date(iso);
+    const today = new Date();
+    const isToday = d.toDateString() === today.toDateString();
+    const timeStr = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    if (isToday) return `Hoje ${timeStr}`;
+    return d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '') + ' ' + timeStr;
+  }
+  function isStarted(iso) {
+    if (!iso) return false;
+    return new Date(iso).getTime() < Date.now();
+  }
+  function copyText(txt) {
+    navigator.clipboard.writeText(txt).then(() => toast('Copiado!')).catch(() => toast('Erro ao copiar'));
+  }
+
+  // ========== FILTERS ==========
+  function isHandicap(s) {
+    const t = (s.market_label + ' ' + s.market_category + ' ' + JSON.stringify(s.legs)).toLowerCase();
+    return /handicap|spread|asian|\bah\b|\beh\b/.test(t);
+  }
+  function passesFilters(s) {
+    if (isStarted(s.start_time)) return false;
+    if (isHandicap(s)) return false;
+    if (state.sport !== 'all') {
+      const sp = (s.sport || '').toLowerCase();
+      if (state.sport === 'Esports') {
+        if (!sp.includes('esport') && !sp.includes('cs') && !sp.includes('valorant')) return false;
+      } else if (!sp.includes(state.sport.toLowerCase())) return false;
+    }
+    if (state.market !== 'all') {
+      const mc = (s.market_category || '').toLowerCase();
+      if (state.market === '1x2' && !mc.includes('1x2') && !mc.includes('moneyline') && !mc.includes('ml')) return false;
+      if (state.market === 'goals' && !mc.includes('goal') && !mc.includes('total') && !mc.includes('corners')) return false;
+      if (state.market === 'btts' && !mc.includes('btts')) return false;
+    }
+    if (s.profit_pct < state.minProfit) return false;
+    if (state.myBooks.length > 0) {
+      const books = s.legs.map(l => l.bookmaker);
+      if (!books.every(b => state.myBooks.includes(b))) return false;
+    }
+    return true;
+  }
+
+  // ========== RENDER ==========
+  function updateStats(list) {
+    $('statCount').textContent = list.length;
+    $('statBest').textContent = list.length ? '+' + Math.max(...list.map(x => x.profit_pct)).toFixed(2).replace('.', ',') + '%' : '–';
+  }
+  function render() {
+    updateStats(((state.data && state.data.surebets) || []).filter(passesFilters));
+    const feed = $('feed');
+    const empty = $('emptyState');
+    if (!state.data || !state.data.surebets) {
+      feed.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    const list = state.data.surebets.filter(passesFilters);
+    if (list.length === 0) {
+      feed.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+
+    // detect new
+    const currentIds = new Set(list.map(s => s.id));
+    let hasNew = false;
+    currentIds.forEach(id => {
+      if (!state.lastIds.has(id) && state.lastIds.size > 0) hasNew = true;
+    });
+    if (hasNew) playAlert();
+    state.lastIds = currentIds;
+
+    feed.innerHTML = list.map(s => {
+      const legs = [...s.legs].sort((a,b) => b.odd - a.odd);
+      const sumInv = legs.reduce((a, l) => a + 1 / l.odd, 0);
+      const share = legs.map(l => (1 / l.odd) / sumInv * 100);
+      const icon = s.sport === 'Soccer' ? 'i-soccer' : s.sport === 'Basketball' ? 'i-ball' : s.sport === 'Esports' ? 'i-game' : 'i-soccer';
+      const split = legs.map((l, i) => `<i class="seg c${i}" style="width:${share[i].toFixed(1)}%"></i>`).join('');
+      const legsHtml = legs.map((l, i) => `
+        <div class="leg">
+          <span class="dot c${i}"></span>
+          <div class="leg-info">
+            <div class="leg-book">${l.bookmaker}${i === 0 ? '<span class="leg-order">1º a apostar</span>' : ''}</div>
+            <div class="leg-sel">${l.selection}</div>
+          </div>
+          <div class="leg-right">
+            <div class="leg-odd">${l.odd.toFixed(2)}</div>
+            <div class="leg-share">${Math.round(share[i])}% da banca</div>
+          </div>
+        </div>
+      `).join('');
+      return `
+        <article class="card" data-id="${s.id}">
+          <div class="card-top">
+            <div class="league"><svg class="ic sm"><use href="#${icon}"/></svg><span>${s.league || s.sport}</span></div>
+            <div class="countdown"><svg class="ic sm"><use href="#i-clock"/></svg>${countdown(s.start_time)}</div>
+          </div>
+          <div class="card-main">
+            <div class="teams">
+              <div class="team">${s.home_team}</div>
+              <div class="team away">${s.away_team}</div>
+              <div class="market-label">${s.market_label}
+                <button class="copy-btn" aria-label="Copiar nome do time" onclick="copyText('${(s.home_team||'').replace(/'/g,"\\'")}')"><svg class="ic sm"><use href="#i-copy"/></svg></button>
+              </div>
+            </div>
+            <div class="profit"><b>+${s.profit_pct.toFixed(2).replace('.', ',')}%</b><span>lucro garantido</span></div>
+          </div>
+          <div class="split">${split}</div>
+          <div class="legs">${legsHtml}</div>
+          <div class="card-actions">
+            <button class="btn btn-primary" onclick="openCalc('${s.id}')">Calcular apostas</button>
+            <button class="btn btn-secondary" onclick="markDone('${s.id}', ${s.profit_pct})">Já apostei</button>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  // ========== CALC ==========
+  function openCalc(id) {
+    const s = state.data.surebets.find(x => x.id === id);
+    if (!s) return;
+    state.currentSurebet = s;
+    $('drawerTitle').textContent = `${s.home_team} x ${s.away_team}`;
+    $('stakeInput').value = '';
+    calcStakes();
+    $('drawerOverlay').classList.add('open');
+    $('drawer').classList.add('open');
+  }
+  function closeDrawer() {
+    $('drawerOverlay').classList.remove('open');
+    $('drawer').classList.remove('open');
+  }
+  function roundVal(v, step) {
+    if (step <= 0.01) return Math.round(v * 100) / 100;
+    return Math.round(v / step) * step;
+  }
+  function calcStakes() {
+    const s = state.currentSurebet;
+    if (!s) return;
+    const input = parseFloat($('stakeInput').value) || 0;
+    const odds = s.legs.map(l => l.odd);
+    const inv = odds.map(o => 1 / o);
+    const sumInv = inv.reduce((a,b) => a + b, 0);
+    let stakes = [];
+
+    if (state.calcMode === 'total') {
+      stakes = inv.map(i => input * (i / sumInv));
+    } else {
+      // fix first leg
+      const first = input;
+      const targetReturn = first * odds[0];
+      stakes = odds.map((o, i) => i === 0 ? first : targetReturn / o);
+    }
+
+    stakes = stakes.map(v => roundVal(v, state.roundTo));
+    const totalStake = stakes.reduce((a,b) => a + b, 0);
+    const returns = stakes.map((st, i) => st * odds[i]);
+    const profits = returns.map(r => r - totalStake);
+
+    const list = $('stakeList');
+    list.innerHTML = s.legs.map((l, i) => `
+      <div class="stake-item">
+        <div class="stake-info">
+          <strong>${l.bookmaker}</strong>
+          <small>${l.selection} @ ${l.odd}</small>
+        </div>
+        <div class="stake-val">
+          ${fmtBRL(stakes[i])}
+          <button class="copy-stake" onclick="copyText('${stakes[i].toFixed(2)}')">Copiar</button>
+        </div>
+      </div>
+    `).join('');
+
+    const scen = $('scenarios');
+    let bad = false;
+    const lines = profits.map((p, i) => {
+      if (p < -0.5) bad = true;
+      return `Se bater ${s.legs[i].bookmaker}: ${p >= 0 ? '+' : ''}${fmtBRL(p)}`;
+    });
+    scen.innerHTML = lines.join('<br>');
+    scen.classList.toggle('bad', bad);
+  }
+
+  function markDone(id, pct) {
+    const card = document.querySelector(`.card[data-id="${id}"]`);
+    if (card) card.classList.add('done');
+    // estimate profit as if bank 200
+    const est = 200 * (pct / 100);
+    state.profitToday += est;
+    localStorage.setItem('profitToday', state.profitToday.toFixed(2));
+    $('profitToday').textContent = fmtBRL(state.profitToday);
+    toast(`+${fmtBRL(est)} adicionado`);
+  }
+
+  // ========== DATA ==========
+  const DEMO = {
+    updated_at: new Date().toISOString(),
+    source: "Demo",
+    surebets: [
+      {
+        id: "demo_nba_1", sport: "Basketball", league: "NBA",
+        home_team: "Los Angeles Lakers", away_team: "Boston Celtics",
+        start_time: new Date(Date.now()+7200000).toISOString(),
+        market_category: "1x2", market_label: "Moneyline 2-way", profit_pct: 3.12,
+        legs: [
+          { bookmaker: "DraftKings", selection: "Los Angeles Lakers", odd: 2.15 },
+          { bookmaker: "FanDuel", selection: "Boston Celtics", odd: 1.95 }
+        ]
+      },
+      {
+        id: "demo_cs2_1", sport: "Esports", league: "CS2 · BLAST Premier",
+        home_team: "Natus Vincere", away_team: "FaZe Clan",
+        start_time: new Date(Date.now()+3600000).toISOString(),
+        market_category: "1x2", market_label: "Match Winner", profit_pct: 4.25,
+        legs: [
+          { bookmaker: "DraftKings", selection: "Natus Vincere", odd: 1.85 },
+          { bookmaker: "FanDuel", selection: "FaZe Clan", odd: 2.25 }
+        ]
+      },
+      {
+        id: "demo_val_1", sport: "Esports", league: "Valorant Champions",
+        home_team: "Sentinels", away_team: "Loud",
+        start_time: new Date(Date.now()+18000000).toISOString(),
+        market_category: "1x2", market_label: "Match Winner", profit_pct: 2.78,
+        legs: [
+          { bookmaker: "FanDuel", selection: "Sentinels", odd: 1.72 },
+          { bookmaker: "DraftKings", selection: "Loud", odd: 2.40 }
+        ]
+      },
+      {
+        id: "demo_soccer_1", sport: "Soccer", league: "Premier League",
+        home_team: "Arsenal", away_team: "Chelsea",
+        start_time: new Date(Date.now()+14400000).toISOString(),
+        market_category: "1x2", market_label: "1X2 (3 vias)", profit_pct: 2.15,
+        legs: [
+          { bookmaker: "DraftKings", selection: "Arsenal", odd: 2.10 },
+          { bookmaker: "FanDuel", selection: "Draw", odd: 3.60 },
+          { bookmaker: "DraftKings", selection: "Chelsea", odd: 3.90 }
+        ]
+      },
+      {
+        id: "demo_soccer_ou", sport: "Soccer", league: "La Liga",
+        home_team: "Barcelona", away_team: "Real Madrid",
+        start_time: new Date(Date.now()+21600000).toISOString(),
+        market_category: "goals", market_label: "Over/Under 2.5", profit_pct: 1.95,
+        legs: [
+          { bookmaker: "DraftKings", selection: "Over 2.5", odd: 1.87 },
+          { bookmaker: "FanDuel", selection: "Under 2.5", odd: 2.15 }
+        ]
+      },
+      {
+        id: "demo_nba_tot", sport: "Basketball", league: "NBA",
+        home_team: "Golden State Warriors", away_team: "Phoenix Suns",
+        start_time: new Date(Date.now()+10800000).toISOString(),
+        market_category: "totals", market_label: "Over/Under 228.5", profit_pct: 2.45,
+        legs: [
+          { bookmaker: "FanDuel", selection: "Over 228.5", odd: 1.91 },
+          { bookmaker: "DraftKings", selection: "Under 228.5", odd: 2.05 }
+        ]
+      }
+    ]
+  };
+
+  // ========== CONFIG (salva no aparelho) ==========
+  const CFG_DEFAULT = {
+    apiKey: '', regions: ['eu', 'uk', 'au'], markets: ['h2h', 'totals'],
+    sports: ['soccer_brazil_campeonato', 'soccer_epl', 'basketball_nba'],
+    minProfit: 0.5, maxProfit: 15, autoMin: 15,
+    tgToken: '', tgChat: '', tgMin: 2
+  };
+  let cfg = Object.assign({}, CFG_DEFAULT, JSON.parse(localStorage.getItem('cfg') || '{}'));
+  function saveCfg() { localStorage.setItem('cfg', JSON.stringify(cfg)); }
+  let credits = { remaining: null, used: null };
+  let scanning = false;
+
+  // ========== MOTOR DE SUREBET (The Odds API, direto do navegador) ==========
+  const ODDS_BASE = 'https://api.the-odds-api.com/v4';
+
+  function sportLabel(key, title) {
+    if (key.startsWith('soccer')) return 'Soccer';
+    if (key.startsWith('basketball')) return 'Basketball';
+    if (key.startsWith('esports')) return 'Esports';
+    return title || key;
+  }
+  function hashId() {
+    const str = [...arguments].join('|'); let h = 0;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+    return 'sb' + (h >>> 0).toString(36);
+  }
+  function arbProfit(odds) {
+    const inv = odds.reduce((a, o) => a + 1 / o, 0);
+    return inv < 1 ? (1 / inv - 1) * 100 : null;
+  }
+  function pushIfArb(out, ev, cat, label, picks) {
+    // picks: [{sel, odd, book}] — uma por resultado possível
+    if (picks.some(p => !p)) return;
+    if (new Set(picks.map(p => p.book)).size < 2) return;
+    const profit = arbProfit(picks.map(p => p.odd));
+    if (profit === null || profit < cfg.minProfit || profit > cfg.maxProfit) return;
+    out.push({
+      id: hashId(ev.id, cat, label, picks.map(p => p.book + p.odd).join()),
+      sport: sportLabel(ev.sport_key, ev.sport_title), league: ev.sport_title,
+      home_team: ev.home_team, away_team: ev.away_team, start_time: ev.commence_time,
+      market_category: cat, market_label: label, profit_pct: Math.round(profit * 100) / 100,
+      legs: picks.map(p => ({ bookmaker: p.book, selection: p.sel, odd: p.odd }))
+    });
+  }
+  function findArbs(ev) {
+    const out = [];
+    const best = {}; // best[mercado][chave do resultado] = melhor odd entre as casas
+    for (const bk of ev.bookmakers || []) {
+      for (const m of bk.markets || []) {
+        for (const o of m.outcomes || []) {
+          if (!o.price || o.price <= 1.01) continue;
+          const k = m.key === 'totals' ? m.key + '|' + o.point + '|' + o.name : m.key + '|' + o.name;
+          if (!best[k] || o.price > best[k].odd) {
+            best[k] = { odd: o.price, book: bk.title,
+              sel: m.key === 'totals' ? o.name + ' ' + o.point : o.name };
+          }
+        }
+      }
+    }
+    // Vencedor (2 ou 3 vias)
+    const names = [ev.home_team, ev.away_team];
+    const hasDraw = best['h2h|Draw'];
+    if (names.every(n => best['h2h|' + n])) {
+      const picks = names.map(n => best['h2h|' + n]);
+      if (hasDraw) pushIfArb(out, ev, '1x2', '1X2 (3 vias)', [...picks, best['h2h|Draw']]);
+      else pushIfArb(out, ev, '1x2', 'Moneyline', picks);
+    }
+    // Over/Under (só linhas com .5, para não ter devolução)
+    const points = new Set(Object.keys(best).filter(k => k.startsWith('totals|')).map(k => k.split('|')[1]));
+    points.forEach(pt => {
+      if (parseFloat(pt) % 1 === 0) return;
+      pushIfArb(out, ev, 'totals', 'Over/Under ' + pt, [best['totals|' + pt + '|Over'], best['totals|' + pt + '|Under']]);
+    });
+    return out;
+  }
+
+  async function oddsGet(path, params) {
+    const qs = new URLSearchParams(Object.assign({ apiKey: cfg.apiKey }, params || {}));
+    const r = await fetch(ODDS_BASE + path + '?' + qs);
+    if (r.headers.get('x-requests-remaining') !== null) {
+      credits.remaining = r.headers.get('x-requests-remaining');
+      credits.used = r.headers.get('x-requests-used');
+    }
+    if (r.status === 401) throw new Error('Chave inválida ou desativada (401)');
+    if (r.status === 429) throw new Error('Limite de requisições (429) — espere um pouco');
+    if (r.status === 422) throw new Error('Parâmetros inválidos (422) — confira regiões/mercados/esporte');
+    if (!r.ok) throw new Error('Erro HTTP ' + r.status);
+    return r.json();
+  }
+
+  function setBanner(msg, isErr) {
+    const b = $('demoBanner');
+    b.textContent = msg || '';
+    b.classList.toggle('hidden', !msg);
+    b.classList.toggle('err', !!isErr);
+  }
+
+  async function liveScan() {
+    if (scanning) return;
+    scanning = true;
+    $('btnRefresh').classList.add('spin');
+    $('lastUpdate').textContent = 'Buscando odds...';
+    const all = []; const errors = []; let events = 0;
+    try {
+      if (!cfg.sports.length || !cfg.regions.length || !cfg.markets.length) {
+        throw new Error('Escolha ao menos 1 esporte, 1 região e 1 mercado nas configurações');
+      }
+      for (const sp of cfg.sports) {
+        try {
+          const data = await oddsGet('/sports/' + sp + '/odds', {
+            regions: cfg.regions.join(','), markets: cfg.markets.join(','), oddsFormat: 'decimal'
+          });
+          events += data.length;
+          data.forEach(ev => all.push(...findArbs(ev)));
+        } catch (e) { errors.push(sp + ': ' + e.message); if (/401|429/.test(e.message)) break; }
+      }
+      const seen = new Set();
+      const list = all.filter(x => !seen.has(x.id) && seen.add(x.id)).sort((a, b) => b.profit_pct - a.profit_pct);
+      state.data = { updated_at: new Date().toISOString(), source: 'The Odds API', surebets: list };
+      const cr = credits.remaining !== null ? ' · créditos restantes: ' + credits.remaining : '';
+      $('lastUpdate').textContent = 'Ao vivo · ' + events + ' jogos analisados' + cr;
+      setBanner(errors.length ? errors.join(' | ') : '', errors.length > 0);
+      notifyTelegram(list);
+    } catch (e) {
+      setBanner(e.message, true);
+      $('lastUpdate').textContent = 'Falha na busca';
+      if (!state.data) state.data = { updated_at: new Date().toISOString(), surebets: [] };
+    }
+    scanning = false;
+    $('btnRefresh').classList.remove('spin');
+    render();
+  }
+
+  // ========== TELEGRAM (opcional, direto do navegador) ==========
+  async function notifyTelegram(list) {
+    if (!cfg.tgToken || !cfg.tgChat) return;
+    const key = 'notified';
+    const now = Date.now();
+    let seen = JSON.parse(localStorage.getItem(key) || '{}');
+    Object.keys(seen).forEach(k => { if (now - seen[k] > 86400000) delete seen[k]; });
+    for (const s of list) {
+      if (s.profit_pct < cfg.tgMin || seen[s.id]) continue;
+      const legs = s.legs.map(l => '• <b>' + l.bookmaker + '</b>: ' + l.selection + ' @ <code>' + l.odd + '</code>').join('\n');
+      const text = '🟢 <b>Surebet ' + s.profit_pct + '%</b>\n' + s.sport + ' | ' + s.league + '\n<b>' + s.home_team + '</b> vs <b>' + s.away_team + '</b>\n' + s.market_label + '\n' + legs + '\n⏰ ' + (s.start_time || '').slice(0, 16);
+      try {
+        await fetch('https://api.telegram.org/bot' + cfg.tgToken + '/sendMessage', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: cfg.tgChat, text, parse_mode: 'HTML', disable_web_page_preview: true })
+        });
+        seen[s.id] = now;
+      } catch (e) { break; }
+    }
+    localStorage.setItem(key, JSON.stringify(seen));
+  }
+
+  async function loadData() {
+    if (cfg.apiKey) { await liveScan(); return; }
+    try {
+      const r = await fetch('surebets.json?t=' + Date.now());
+      if (!r.ok) throw new Error('404');
+      const json = await r.json();
+      if (!json.surebets || json.surebets.length === 0) throw new Error('empty');
+      state.data = json;
+      setBanner('Dados do arquivo surebets.json — coloque sua chave em Configurações para buscar ao vivo');
+      $('lastUpdate').textContent = 'Arquivo · ' + timeAgo(json.updated_at);
+    } catch (e) {
+      state.data = DEMO;
+      setBanner('Modo demonstração — coloque sua chave da The Odds API em Configurações');
+      $('lastUpdate').textContent = 'Demo · ' + timeAgo(DEMO.updated_at);
+    }
+    render();
+  }
+
+  // ========== EVENTS ==========
+  document.querySelectorAll('#sportFilters .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#sportFilters .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.sport = btn.dataset.sport;
+      render();
+    });
+  });
+  document.querySelectorAll('#marketFilters .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#marketFilters .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.market = btn.dataset.market;
+      render();
+    });
+  });
+  document.querySelectorAll('#profitFilters .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#profitFilters .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.minProfit = parseFloat(btn.dataset.profit);
+      render();
+    });
+  });
+
+  $('btnRefresh').addEventListener('click', () => loadData());
+  $('btnSound').addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    localStorage.setItem('soundOn', state.soundOn ? '1' : '0');
+    $('btnSound').classList.toggle('active', state.soundOn);
+    if (state.soundOn) playAlert();
+  });
+  $('btnAuto').addEventListener('click', () => {
+    state.autoOn = !state.autoOn;
+    $('btnAuto').classList.toggle('active', state.autoOn);
+    if (state.autoOn) {
+      state.autoTimer = setInterval(loadData, Math.max(5, cfg.autoMin) * 60000);
+      toast('Auto a cada ' + Math.max(5, cfg.autoMin) + ' min');
+    } else {
+      clearInterval(state.autoTimer);
+      toast('Auto-atualizar desligado');
+    }
+  });
+  $('btnResetProfit').addEventListener('click', () => {
+    state.profitToday = 0;
+    localStorage.setItem('profitToday', '0');
+    $('profitToday').textContent = fmtBRL(0);
+  });
+
+  // Books
+  $('btnBooks').addEventListener('click', () => {
+    const list = $('bookList');
+    list.innerHTML = state.knownBooks.map(b => `
+      <label class="book-item">
+        <input type="checkbox" value="${b}" ${state.myBooks.includes(b)?'checked':''} />
+        <span>${b}</span>
+      </label>
+    `).join('');
+    $('booksModal').classList.add('open');
+  });
+  $('btnSaveBooks').addEventListener('click', () => {
+    state.myBooks = [...document.querySelectorAll('#bookList input:checked')].map(i => i.value);
+    localStorage.setItem('myBooks', JSON.stringify(state.myBooks));
+    $('booksModal').classList.remove('open');
+    render();
+    toast('Casas salvas');
+  });
+  $('booksModal').addEventListener('click', e => {
+    if (e.target === $('booksModal')) $('booksModal').classList.remove('open');
+  });
+
+  // Settings
+  function fillSettings() {
+    $('cfgKey').value = cfg.apiKey;
+    $('cfgMin').value = cfg.minProfit; $('cfgMax').value = cfg.maxProfit; $('cfgAuto').value = cfg.autoMin;
+    $('cfgTgToken').value = cfg.tgToken; $('cfgTgChat').value = cfg.tgChat; $('cfgTgMin').value = cfg.tgMin;
+    document.querySelectorAll('#cfgRegions input').forEach(i => i.checked = cfg.regions.includes(i.value));
+    document.querySelectorAll('#cfgMarkets input').forEach(i => i.checked = cfg.markets.includes(i.value));
+    renderSportBox(window._sportList || cfg.sports.map(k => ({ key: k, title: k, group: '' })));
+    updateKeyStatus();
+  }
+  function renderSportBox(list) {
+    $('cfgSports').innerHTML = list.map(sp => '<label><input type="checkbox" value="' + sp.key + '" ' +
+      (cfg.sports.includes(sp.key) ? 'checked' : '') + ' /> <span>' + (sp.group ? sp.group + ' · ' : '') + sp.title + '</span></label>').join('');
+  }
+  function readSettings() {
+    cfg.apiKey = $('cfgKey').value.trim();
+    cfg.minProfit = parseFloat($('cfgMin').value) || 0;
+    cfg.maxProfit = parseFloat($('cfgMax').value) || 15;
+    cfg.autoMin = Math.max(5, parseInt($('cfgAuto').value) || 15);
+    cfg.tgToken = $('cfgTgToken').value.trim(); cfg.tgChat = $('cfgTgChat').value.trim();
+    cfg.tgMin = parseFloat($('cfgTgMin').value) || 2;
+    cfg.regions = [...document.querySelectorAll('#cfgRegions input:checked')].map(i => i.value);
+    cfg.markets = [...document.querySelectorAll('#cfgMarkets input:checked')].map(i => i.value);
+    cfg.sports = [...document.querySelectorAll('#cfgSports input:checked')].map(i => i.value);
+  }
+  function updateKeyStatus() {
+    const n = cfg.sports.length * cfg.regions.length * cfg.markets.length;
+    const k = cfg.apiKey ? '✅ Chave salva: ' + cfg.apiKey.slice(0, 4) + '••••' + cfg.apiKey.slice(-3) : 'Nenhuma chave salva ainda.';
+    const c = credits.remaining !== null ? '<br>Créditos restantes: <b>' + credits.remaining + '</b>' : '';
+    $('keyStatus').innerHTML = k + c + '<br>Cada busca gasta ~<b>' + n + '</b> créditos (esportes × regiões × mercados).';
+  }
+  ['cfgRegions', 'cfgMarkets', 'cfgSports'].forEach(id => $(id).addEventListener('change', () => { readSettings(); updateKeyStatus(); }));
+
+  $('btnSettings').addEventListener('click', () => { fillSettings(); $('settingsModal').classList.add('open'); });
+  $('btnToggleKey').addEventListener('click', () => {
+    const i = $('cfgKey'); const hide = i.type === 'password';
+    i.type = hide ? 'text' : 'password'; $('btnToggleKey').textContent = hide ? 'Ocultar' : 'Mostrar';
+  });
+  $('btnTestKey').addEventListener('click', async () => {
+    readSettings();
+    if (!cfg.apiKey) return toast('Cole a chave primeiro');
+    try { await oddsGet('/sports'); updateKeyStatus(); toast('Chave válida ✔'); }
+    catch (e) { toast(e.message); }
+  });
+  $('btnLoadSports').addEventListener('click', async () => {
+    readSettings();
+    if (!cfg.apiKey) return toast('Cole a chave primeiro');
+    try {
+      const data = await oddsGet('/sports');
+      window._sportList = data.filter(x => x.active && !x.has_outrights)
+        .map(x => ({ key: x.key, title: x.title, group: x.group }))
+        .sort((a, b) => (a.group + a.title).localeCompare(b.group + b.title));
+      renderSportBox(window._sportList);
+      toast(window._sportList.length + ' ligas ativas');
+    } catch (e) { toast(e.message); }
+  });
+  $('btnSaveCfg').addEventListener('click', () => {
+    readSettings(); saveCfg();
+    $('settingsModal').classList.remove('open');
+    if (state.autoOn) { clearInterval(state.autoTimer); state.autoTimer = setInterval(loadData, cfg.autoMin * 60000); }
+    loadData();
+  });
+  $('settingsModal').addEventListener('click', e => {
+    if (e.target === $('settingsModal')) $('settingsModal').classList.remove('open');
+  });
+
+  // Drawer
+  $('drawerOverlay').addEventListener('click', closeDrawer);
+  document.querySelectorAll('.mode-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.calcMode = btn.dataset.mode;
+      calcStakes();
+    });
+  });
+  document.querySelectorAll('.round-seg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.round-seg button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.roundTo = parseFloat(btn.dataset.round);
+      calcStakes();
+    });
+  });
+  document.querySelectorAll('.qbtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cur = parseFloat($('stakeInput').value) || 0;
+      $('stakeInput').value = cur + parseFloat(btn.dataset.val);
+      calcStakes();
+    });
+  });
+  $('stakeInput').addEventListener('input', calcStakes);
+
+  // Init
+  $('btnSound').classList.toggle('active', state.soundOn);
+  $('profitToday').textContent = fmtBRL(state.profitToday);
+  loadData();
+  </script>
+</body>
+</html>
